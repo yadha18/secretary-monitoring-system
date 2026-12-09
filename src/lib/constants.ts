@@ -3,8 +3,8 @@ export const PRIORITIES = ["Normal", "Tinggi"] as const;
 export const ACTION_STATUSES = ["On Progress", "Done"] as const;
 export const ACTION_PROGRESS = [0, 50, 100] as const;
 
-export const AMS_DOC_TYPES = ["Surat Keluar", "Nota Dinas"] as const;
-export const INCOMING_DOC_TYPES = ["Surat Keluar", "Nota Dinas", "BAUK", "BAPS", "BAPP"] as const;
+export const AMS_DOC_TYPES = ["Surat Keluar", "Nota Dinas", "BAST","BAPP","BAUK"] as const;
+export const INCOMING_DOC_TYPES = ["Surat Keluar", "Nota Dinas", "BAUK", "BAPS", "BAPP", "Amandemen","Perjanjian","Surat Pesanan","Surat Pembelian","Surat Kuasa"] as const;
 export const DOC_STATUSES = ["Belum dimulai", "Dalam proses", "Diblokir", "Selesai"] as const;
 
 export const USER_ROLES = ["admin"] as const;
