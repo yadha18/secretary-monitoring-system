@@ -1,8 +1,18 @@
 import { connectDB } from "@/lib/mongodb";
 import { parseDateOnly, todayDateOnly } from "@/lib/date";
 import { AppError } from "@/lib/errors";
-import { EXPORT_MAX_ROWS, buildSort, combine, dateRangeFilter, pageMeta, searchFilter } from "@/lib/query";
-import type { ActionTrackerInput, ActionTrackerListQuery } from "@/lib/validations/action-tracker";
+import {
+  EXPORT_MAX_ROWS,
+  buildSort,
+  combine,
+  dateRangeFilter,
+  pageMeta,
+  searchFilter,
+} from "@/lib/query";
+import type {
+  ActionTrackerInput,
+  ActionTrackerListQuery,
+} from "@/lib/validations/action-tracker";
 import { ActionTracker } from "@/models/ActionTracker";
 import type { Paginated, ActionTrackerDto } from "@/types";
 import { toActionTrackerDto } from "./serializers";
@@ -26,15 +36,21 @@ function buildFilter(q: ActionTrackerListQuery) {
     q.priority && { priority: q.priority },
     q.status && { status: q.status },
     q.progress !== undefined && { progress: q.progress },
+    dateRangeFilter("meetingDate", q.meetingFrom, q.meetingTo),
     dateRangeFilter("deadline", q.deadlineFrom, q.deadlineTo),
-    q.overdue && { status: { $ne: "Done" }, deadline: { $lt: todayDateOnly() } }
+    q.overdue && {
+      status: { $ne: "Done" },
+      deadline: { $lt: todayDateOnly() },
+    },
   );
 }
 
 const sortOf = (q: ActionTrackerListQuery) =>
   buildSort(q.sort, q.order, SORTABLE, { field: "meetingDate", order: "desc" });
 
-export async function listActionTrackers(q: ActionTrackerListQuery): Promise<Paginated<ActionTrackerDto>> {
+export async function listActionTrackers(
+  q: ActionTrackerListQuery,
+): Promise<Paginated<ActionTrackerDto>> {
   const filter = buildFilter(q);
   const sort = sortOf(q); // validasi sebelum menyentuh database
   await connectDB();
@@ -46,14 +62,22 @@ export async function listActionTrackers(q: ActionTrackerListQuery): Promise<Pag
       .lean(),
     ActionTracker.countDocuments(filter),
   ]);
-  return { data: rows.map(toActionTrackerDto), meta: pageMeta(q.page, q.pageSize, total) };
+  return {
+    data: rows.map(toActionTrackerDto),
+    meta: pageMeta(q.page, q.pageSize, total),
+  };
 }
 
-export async function exportActionTrackers(q: ActionTrackerListQuery): Promise<ActionTrackerDto[]> {
+export async function exportActionTrackers(
+  q: ActionTrackerListQuery,
+): Promise<ActionTrackerDto[]> {
   const filter = buildFilter(q);
   const sort = sortOf(q);
   await connectDB();
-  const rows = await ActionTracker.find(filter).sort(sort).limit(EXPORT_MAX_ROWS).lean();
+  const rows = await ActionTracker.find(filter)
+    .sort(sort)
+    .limit(EXPORT_MAX_ROWS)
+    .lean();
   return rows.map(toActionTrackerDto);
 }
 
@@ -80,13 +104,21 @@ function toDocData(i: ActionTrackerInput) {
   };
 }
 
-export async function createActionTracker(input: ActionTrackerInput): Promise<ActionTrackerDto> {
+export async function createActionTracker(
+  input: ActionTrackerInput,
+): Promise<ActionTrackerDto> {
   await connectDB();
-  const doc = await ActionTracker.create({ ...toDocData(input), lastUpdated: new Date() });
+  const doc = await ActionTracker.create({
+    ...toDocData(input),
+    lastUpdated: new Date(),
+  });
   return toActionTrackerDto(doc.toObject());
 }
 
-export async function updateActionTracker(id: string, input: ActionTrackerInput): Promise<ActionTrackerDto> {
+export async function updateActionTracker(
+  id: string,
+  input: ActionTrackerInput,
+): Promise<ActionTrackerDto> {
   await connectDB();
   const doc = await ActionTracker.findById(id);
   if (!doc) throw new AppError("NOT_FOUND", "Action Tracker tidak ditemukan.");

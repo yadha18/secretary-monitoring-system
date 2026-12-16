@@ -1,4 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
+import { isPublicPath } from "./public-paths";
 
 /**
  * Konfigurasi yang aman untuk proxy (tanpa Mongoose/bcrypt).
@@ -13,16 +14,25 @@ export const authConfig = {
       const isLoggedIn = !!auth?.user;
       const { pathname } = nextUrl;
 
+      if (isPublicPath(pathname)) return true; // Executive View (read-only)
+
       if (pathname === "/login") {
-        return isLoggedIn ? Response.redirect(new URL("/dashboard", nextUrl)) : true;
+        return isLoggedIn
+          ? Response.redirect(new URL("/dashboard", nextUrl))
+          : true;
       }
 
       if (isLoggedIn) return true;
 
       if (pathname.startsWith("/api/")) {
         return Response.json(
-          { error: { code: "UNAUTHORIZED", message: "Sesi berakhir. Silakan login kembali." } },
-          { status: 401 }
+          {
+            error: {
+              code: "UNAUTHORIZED",
+              message: "Sesi berakhir. Silakan login kembali.",
+            },
+          },
+          { status: 401 },
         );
       }
       return false; // redirect ke /login
