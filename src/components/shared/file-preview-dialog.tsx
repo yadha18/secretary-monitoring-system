@@ -27,7 +27,7 @@ export function FilePreviewDialog({
   module: FileModule;
   id: string;
   file: FileDto;
-  urlOf: typeof fileUrl;
+  urlOf?: typeof fileUrl;
 }) {
   const src = urlOf(module, id, "inline");
   const isPdf = file.mimeType === "application/pdf";
